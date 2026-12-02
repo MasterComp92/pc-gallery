@@ -1116,24 +1116,24 @@ function parseGpuDisplay(rawGpu, rawVram) {
   let vram = String(rawVram || "").trim();
   const memMatch = str.match(/\[?---\]?\s*\b(\d+)\s*(?:GB|ГБ)\b/i);
   if (memMatch) {
-    if (!vram) {
-      vram = `${memMatch[1]} GB`;
+    if (!vram) vram = `${memMatch[1]} GB`;
+    str = str.replace(memMatch[0], " ").replace(/\s+/g, " ").trim();
+  }
+
+  if (!vram) {
+    if (/\bRTX\s*3070\b|\bRX\s*6700\s*XT\b|\bRTX\s*4060\b|\bRTX\s*2060\s*SUPER\b/i.test(str)) {
+      vram = "8 GB";
+    } else if (/\bRTX\s*5060\s*Ti\s*16|\bRTX\s*4060\s*Ti\s*16|\bRX\s*7800\s*XT\b/i.test(str)) {
+      vram = "16 GB";
+    } else if (/\bRTX\s*3060\s*12|\bRX\s*6700\b/i.test(str)) {
+      vram = "12 GB";
     }
-    str = str
-      .replace(memMatch[0], " ")
-      .replace(/\s+/g, " ")
-      .replace(/,\s*,/g, ",")
-      .replace(/^\s*,\s*|\s*,\s*$/g, "")
-      .trim();
   }
 
   if (vram) {
     vram = vram.toUpperCase().replace("ГБ", "GB").replace(/\s+/g, " ").trim();
-    if (/^\d+$/.test(vram)) {
-      vram = `${vram} GB`;
-    } else if (/^\d+GB$/i.test(vram)) {
-      vram = vram.replace(/^(\d+)GB$/i, "$1 GB");
-    }
+    if (/^\d+$/.test(vram)) vram = `${vram} GB`;
+    else if (/^\d+GB$/i.test(vram)) vram = vram.replace(/^(\d+)GB$/i, "$1 GB");
   }
 
   return { name: str, vram };
@@ -1367,8 +1367,9 @@ function parseGpuDisplay(rawGpu, rawVram) {
     }
     const gpuParsed = parseGpuDisplay(d.gpu, d.vram);
     if (d.gpu) {
-      const showPill = gpuParsed.vram && !gpuParsed.name.toLowerCase().includes(gpuParsed.vram.toLowerCase());
-      rows.push(`<div class="spec-line"><span class="spec-label">Відеокарта:</span><span class="spec-val">${gpuParsed.name}${showPill ? ` <span class="vram-pill">${gpuParsed.vram}</span>` : ""}</span></div>`);
+      const hasVramInName = gpuParsed.vram && gpuParsed.name.toLowerCase().includes(gpuParsed.vram.toLowerCase());
+      const vramPart = gpuParsed.vram && !hasVramInName ? ` (${gpuParsed.vram})` : "";
+      rows.push(`<div class="spec-line"><span class="spec-label">Відеокарта:</span><span class="spec-val">${gpuParsed.name}${vramPart}</span></div>`);
     }
     if (d.hdd) {
       rows.push(`<div class="spec-line"><span class="spec-label">HDD:</span><span class="spec-val">${d.hdd}</span></div>`);
