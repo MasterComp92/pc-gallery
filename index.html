@@ -1172,7 +1172,7 @@
       });
     }
 
-    async function autoResolveLocalPhotos(item) {
+   async function autoResolveLocalPhotos(item) {
       const key = String(item.code || "").trim().toUpperCase();
       if (!key || item.photos.length || probedCodes.has(key)) return;
       probedCodes.add(key);
@@ -1199,6 +1199,21 @@
           }
         }
         if (found.length) break;
+      }
+
+      if (!found.length) {
+        for (const prefix of folderPrefixes) {
+          for (const name of [key, lower, `${key}-1`, `${lower}-1`, `${key}_1`, `${lower}_1`]) {
+            for (const ext of ["jpg", "JPG", "jpeg", "png", "webp"]) {
+              const url = `${prefix}${name}.${ext}`;
+              const ok = await checkImageUrl(url);
+              if (ok && !found.includes(ok)) {
+                found.push(ok);
+              }
+            }
+          }
+          if (found.length) break;
+        }
       }
 
       if (!found.length) {
