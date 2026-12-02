@@ -1085,17 +1085,27 @@
     }
 
     function formatCpuFull(rawCpu, rawCores) {
-      const cpu = String(rawCpu || "").trim();
-      if (!cpu) return "";
-      if (/\(\d+\s*яд/i.test(cpu)) return cpu;
-      const coresRaw = String(rawCores || "").trim();
-      if (!coresRaw) return cpu;
-      const m = coresRaw.match(/^(\d+)\s*\/\s*(\d+)$/);
-      if (m) {
-        return `${cpu} (${m[1]} ядер / ${m[2]} потоків)`;
-      }
-      return `${cpu} (${coresRaw})`;
-    }
+  const cpu = String(rawCpu || "").trim();
+  const coresRaw = String(rawCores || "").trim();
+  const m = coresRaw.match(/^(\d+)\s*\/\s*(\d+)$/);
+  const coresText = m ? `${m[1]} ядер / ${m[2]} потоків` : coresRaw;
+
+  if (!cpu) return coresText || "";
+  if (!coresText) return cpu;
+
+  const lowerCpu = cpu.toLowerCase();
+  const lowerCoresRaw = coresRaw.toLowerCase();
+  const lowerCoresText = coresText.toLowerCase();
+
+  if (
+    (lowerCoresRaw && lowerCpu.includes(lowerCoresRaw)) ||
+    lowerCpu.includes(lowerCoresText)
+  ) {
+    return cpu;
+  }
+
+  return `${cpu} (${coresText})`;
+}
 
     function parseGpuDisplay(rawGpu, rawVram) {
       let str = String(rawGpu || "").trim();
@@ -1577,7 +1587,7 @@
       const idxCustomOrder = findHeaderIndex(cleanHeaders, [h => /під\s*замовлен/i.test(h)], 3);
       const idxMobo = findHeaderIndex(cleanHeaders, [h => /материнськ|мат\.?\s*плата/i.test(h)], 4);
       const idxPorts = findHeaderIndex(cleanHeaders, [h => /роз'єм|підключен/i.test(h)], 5);
-      const idxCpu = findHeaderIndex(cleanHeaders, [h => /^процесор\b|^cpu\b/i.test(h)], 6);
+      const idxCpu = findHeaderIndex(cleanHeaders, [h => /процесор|cpu/i.test(h)], 6);
       const idxCores = findHeaderIndex(cleanHeaders, [h => /ядр|поток/i.test(h)], 7);
       const idxSsd = findHeaderIndex(cleanHeaders, [h => /^ssd\b/i.test(h)], 8);
       const idxHdd = findHeaderIndex(cleanHeaders, [h => /^hdd\b/i.test(h)], 9);
