@@ -1591,6 +1591,7 @@
       const idxSold = findHeaderIndex(cleanHeaders, [h => /продано/i.test(h)], 17);
       const idxDate = findHeaderIndex(cleanHeaders, [h => /^дата\b|date/i.test(h)], 18);
       const idxWarranty = findHeaderIndex(cleanHeaders, [h => /гарант/i.test(h)], -1);
+      const idxPhotos = findHeaderIndex(cleanHeaders, [h => /^фото\b|photo|img|зображен/i.test(h)], -1);
 
       const result = [];
       let idxCounter = 0;
@@ -1624,6 +1625,19 @@
 
         const customOrder = isPositiveFlag(val(idxCustomOrder));
 
+        const photosRaw = val(idxPhotos);
+        const sheetPhotos = photosRaw
+          ? photosRaw
+              .split(/[\n,;]+/)
+              .map(s => s.trim())
+              .filter(Boolean)
+              .map(p => {
+                if (/^https?:\/\//i.test(p)) return p;
+                const clean = p.replace(/^\.?\//, "");
+                return `./${clean}`;
+              })
+          : [];
+
         const detail = {
           motherboard,
           ports: val(idxPorts),
@@ -1651,7 +1665,7 @@
           orderIdx: idxCounter,
           addedDateMs,
           detail,
-          photos: []
+          sheetPhotos
         });
       }
       return result;
