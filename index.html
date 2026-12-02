@@ -1114,6 +1114,11 @@ function parseGpuDisplay(rawGpu, rawVram) {
   }
 
   let vram = String(rawVram || "").trim();
+  // Залишаємо rawVram тільки якщо це число або формат типу "8 GB" / "8 ГБ" (а не назва карти)
+  if (vram && !/^\d+\s*(?:GB|ГБ)?$/i.test(vram)) {
+    vram = "";
+  }
+
   const memMatch = str.match(/\[?---\]?\s*\b(\d+)\s*(?:GB|ГБ)\b/i);
   if (memMatch) {
     if (!vram) vram = `${memMatch[1]} GB`;
@@ -1121,11 +1126,11 @@ function parseGpuDisplay(rawGpu, rawVram) {
   }
 
   if (!vram) {
-    if (/\bRTX\s*3070\b|\bRX\s*6700\s*XT\b|\bRTX\s*4060\b|\bRTX\s*2060\s*SUPER\b/i.test(str)) {
+    if (/\bRTX\s*3070\b|\bRX\s*6700\s*XT\b|\bRTX\s*4060\b|\bRTX\s*2060\s*SUPER\b|\bRTX\s*3060\s*Ti\b/i.test(str)) {
       vram = "8 GB";
     } else if (/\bRTX\s*5060\s*Ti\s*16|\bRTX\s*4060\s*Ti\s*16|\bRX\s*7800\s*XT\b/i.test(str)) {
       vram = "16 GB";
-    } else if (/\bRTX\s*3060\s*12|\bRX\s*6700\b/i.test(str)) {
+    } else if (/\bRTX\s*3060\s*12|\bRX\s*6700\b|\bRTX\s*4070\b/i.test(str)) {
       vram = "12 GB";
     }
   }
@@ -1479,8 +1484,9 @@ function parseGpuDisplay(rawGpu, rawVram) {
       const d = item.detail || {};
       const cpuFull = formatCpuFull(d.cpu, d.cores) || "Уточнюйте";
       const gpuParsed = parseGpuDisplay(d.gpu, d.vram);
+      const hasVramInName = gpuParsed.vram && gpuParsed.name.toLowerCase().includes(gpuParsed.vram.toLowerCase());
       const gpuDisplay = d.gpu
-        ? `${gpuParsed.name}${gpuParsed.vram ? `<span class="vram-pill">${gpuParsed.vram}</span>` : ""}`
+        ? `${gpuParsed.name}${gpuParsed.vram && !hasVramInName ? ` <span class="vram-pill">${gpuParsed.vram}</span>` : ""}`
         : "Інтегрована";
 
       const extraRows = [];
