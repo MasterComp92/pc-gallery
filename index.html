@@ -1114,15 +1114,19 @@ function parseGpuDisplay(rawGpu, rawVram) {
   }
 
   let vram = String(rawVram || "").trim();
-  // Залишаємо rawVram тільки якщо це число або формат типу "8 GB" / "8 ГБ" (а не назва карти)
   if (vram && !/^\d+\s*(?:GB|ГБ)?$/i.test(vram)) {
     vram = "";
   }
 
-  const memMatch = str.match(/\[?---\]?\s*\b(\d+)\s*(?:GB|ГБ)\b/i);
+  const memMatch = str.match(/(?:\[?---\]?|-)?\s*\b(\d+)\s*(?:GB|ГБ)\b/i);
   if (memMatch) {
     if (!vram) vram = `${memMatch[1]} GB`;
-    str = str.replace(memMatch[0], " ").replace(/\s+/g, " ").trim();
+    str = str
+      .replace(memMatch[0], " ")
+      .replace(/\s+/g, " ")
+      .replace(/,\s*,/g, ",")
+      .replace(/^\s*,\s*|\s*,\s*$/g, "")
+      .trim();
   }
 
   if (!vram) {
