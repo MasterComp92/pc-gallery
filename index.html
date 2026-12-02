@@ -1384,8 +1384,8 @@
       grid.innerHTML = "";
 
       for (const item of list) {
-        if (!item.photos.length) autoResolveLocalPhotos(item);
-
+        if (!Array.isArray(item.photos) || !item.photos.length) autoResolveLocalPhotos(item);
+        
         const status = item.status || "available";
         const purposesText = formatPurposesList(item.purposes);
         const card = document.createElement("div");
@@ -1665,7 +1665,7 @@
           orderIdx: idxCounter,
           addedDateMs,
           detail,
-          sheetPhotos
+          photos: sheetPhotos
         });
       }
       return result;
