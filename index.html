@@ -1591,7 +1591,7 @@
       const idxSold = findHeaderIndex(cleanHeaders, [h => /продано/i.test(h)], 17);
       const idxDate = findHeaderIndex(cleanHeaders, [h => /^дата\b|date/i.test(h)], 18);
       const idxWarranty = findHeaderIndex(cleanHeaders, [h => /гарант/i.test(h)], -1);
-      const idxPhotos = findHeaderIndex(cleanHeaders, [h => /^фото\b|photo|img|зображен/i.test(h)], -1);
+      const idxPhotos = findHeaderIndex(cleanHeaders, [h => /фото|photo|img|зображен/i.test(h)], -1);
 
       const result = [];
       let idxCounter = 0;
