@@ -1007,7 +1007,7 @@
       {
         code: "SV1",
         title: "ПК Intel Xeon E5-2673 V3 / AMD Radeon R5 240",
-        purposes: ["Навчання", "Офіс", "Бізнес", "Робочі станції"],
+        purposes: ["Навчання", "Офіс", "Бізнес"],
         status: "available",
         customOrder: true,
         price: 8500,
@@ -1025,7 +1025,8 @@
           vram: "",
           psu: "350W — Power Master PM (P4)",
           pcCase: "Корпус GAMEMAX ET-209",
-          condition: "Б.В"
+          condition: "Б.В",
+          warranty: "-"
         },
         photos: []
       }
@@ -1162,35 +1163,6 @@
       return "В наявності";
     }
 
-    function buildLocalPhotoCandidates(code) {
-      const raw = String(code || "").trim().replace(/[^a-zA-Z0-9_-]/g, "");
-      if (!raw) return [];
-      const lower = raw.toLowerCase();
-      const upper = raw.toUpperCase();
-      const folders = [...new Set([`./photos/${lower}`, `./photos/${upper}`, `.`])];
-      const names = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"];
-      const exts = ["jpg", "JPG", "jpeg", "png", "webp"];
-      const urls = [];
-
-      for (const folder of folders) {
-        for (const n of names) {
-          for (const ext of exts) {
-            if (folder === ".") {
-              urls.push(`./${lower}_${n}.${ext}`);
-              urls.push(`./${lower}-${n}.${ext}`);
-              if (n === "1") {
-                urls.push(`./${lower}.${ext}`);
-                urls.push(`./${upper}.${ext}`);
-              }
-            } else {
-              urls.push(`${folder}/${n}.${ext}`);
-            }
-          }
-        }
-      }
-      return urls;
-    }
-
     function checkImageUrl(url) {
       return new Promise(resolve => {
         const img = new Image();
@@ -1222,8 +1194,6 @@
           }
           if (foundForIndex) {
             found.push(foundForIndex);
-          } else if (i === 1) {
-            break;
           } else {
             break;
           }
@@ -1276,7 +1246,8 @@
         d.vram,
         d.psu,
         d.pcCase,
-        d.condition
+        d.condition,
+        d.warranty
       ].filter(Boolean).join(" ").toLowerCase();
     }
 
@@ -1480,6 +1451,7 @@
         : (/^[-–—]+$/.test(rawWarranty) ? "—" : rawWarranty);
 
       extraRows.push(`<div class="detail-row"><span class="detail-key">Гарантія:</span><span class="detail-val">${warrantyDisplay}</span></div>`);
+
       modalDetails.innerHTML = `
         <div class="detail-card">
           <div class="detail-card-title">Основна інформація</div>
@@ -1625,7 +1597,6 @@
         const ssd = val(idxSsd);
         const hdd = val(idxHdd);
 
-        // Пропускаємо порожні заготовки рядків (наприклад SV2, SV3 без характеристик і ціни)
         if (!priceRaw && !motherboard && !cpu && !ram && !gpu && !ssd && !hdd) continue;
 
         idxCounter++;
@@ -1651,7 +1622,7 @@
           psu: val(idxPsu),
           pcCase: val(idxCase),
           condition: val(idxCondition),
-          gamingFlag: val(idxGaming)
+          gamingFlag: val(idxGaming),
           warranty: val(idxWarranty)
         };
 
