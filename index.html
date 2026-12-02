@@ -1107,25 +1107,37 @@
   return `${cpu} (${coresText})`;
 }
 
-    function parseGpuDisplay(rawGpu, rawVram) {
-      let str = String(rawGpu || "").trim();
-      if (!str || /^(відсутня|ні|немає|no|-|—)$/i.test(str)) {
-        return { name: "Інтегрована", vram: "" };
-      }
-      let vram = String(rawVram || "").trim();
-      const memMatch = str.match(/[-–—]?\s*\b(\d+\s*(?:GB|ГБ))\b/i);
-      if (memMatch) {
-        if (!vram) {
-          vram = memMatch[1].toUpperCase().replace("ГБ", "GB").replace(/\s+/g, " ");
-        }
-        str = str.replace(memMatch[0], " ").replace(/\s+/g, " ").replace(/,\s*,/g, ",").replace(/\s+,/g, ",").trim();
-      }
-      if (vram) {
-        vram = vram.toUpperCase().replace("ГБ", "GB").replace(/\s+/g, " ");
-        if (/^\d+$/.test(vram)) vram += " GB";
-      }
-      return { name: str, vram };
+function parseGpuDisplay(rawGpu, rawVram) {
+  let str = String(rawGpu || "").trim();
+  if (!str || /^(відсутня|ні|немає|no|-|—)$/i.test(str)) {
+    return { name: "Інтегрована", vram: "" };
+  }
+
+  let vram = String(rawVram || "").trim();
+  const memMatch = str.match(/\[?---\]?\s*\b(\d+)\s*(?:GB|ГБ)\b/i);
+  if (memMatch) {
+    if (!vram) {
+      vram = `${memMatch[1]} GB`;
     }
+    str = str
+      .replace(memMatch[0], " ")
+      .replace(/\s+/g, " ")
+      .replace(/,\s*,/g, ",")
+      .replace(/^\s*,\s*|\s*,\s*$/g, "")
+      .trim();
+  }
+
+  if (vram) {
+    vram = vram.toUpperCase().replace("ГБ", "GB").replace(/\s+/g, " ").trim();
+    if (/^\d+$/.test(vram)) {
+      vram = `${vram} GB`;
+    } else if (/^\d+GB$/i.test(vram)) {
+      vram = vram.replace(/^(\d+)GB$/i, "$1 GB");
+    }
+  }
+
+  return { name: str, vram };
+}
 
     function formatStorageSummary(d) {
       const parts = [];
@@ -1348,16 +1360,19 @@
         rows.push(`<div class="spec-line"><span class="spec-label">Плата:</span><span class="spec-val">${d.motherboard}</span></div>`);
       }
       if (d.ram) {
-        rows.push(`<div class="spec-line"><span class="spec-label">ОЗП:</span><span class="spec-val">${d.ram}</span></div>`);
-      }
-      const gpuParsed = parseGpuDisplay(d.gpu, d.vram);
-      if (d.gpu) {
-        rows.push(`<div class="spec-line"><span class="spec-label">Відеокарта:</span><span class="spec-val">${gpuParsed.name}${gpuParsed.vram ? `<span class="vram-pill">${gpuParsed.vram}</span>` : ""}</span></div>`);
-      }
-      const storageText = formatStorageSummary(d);
-      if (storageText) {
-        rows.push(`<div class="spec-line"><span class="spec-label">Диск:</span><span class="spec-val">${storageText}</span></div>`);
-      }
+      rows.push(`<div class="spec-line"><span class="spec-label">ОЗП:</span><span class="spec-val">${d.ram}</span></div>`);
+    }
+    if (d.ssd) {
+      rows.push(`<div class="spec-line"><span class="spec-label">SSD:</span><span class="spec-val">${d.ssd}</span></div>`);
+    }
+    const gpuParsed = parseGpuDisplay(d.gpu, d.vram);
+    if (d.gpu) {
+      const showPill = gpuParsed.vram && !gpuParsed.name.toLowerCase().includes(gpuParsed.vram.toLowerCase());
+      rows.push(`<div class="spec-line"><span class="spec-label">Відеокарта:</span><span class="spec-val">${gpuParsed.name}${showPill ? ` <span class="vram-pill">${gpuParsed.vram}</span>` : ""}</span></div>`);
+    }
+    if (d.hdd) {
+      rows.push(`<div class="spec-line"><span class="spec-label">HDD:</span><span class="spec-val">${d.hdd}</span></div>`);
+    }
       return rows.join("");
     }
 
